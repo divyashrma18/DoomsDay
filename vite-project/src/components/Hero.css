@@ -1,0 +1,402 @@
+.hero {
+  --gutter: clamp(1.25rem, 3vw, 3.5rem);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+/* Image and liquid canvas */
+
+.hero__stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero__image,
+.hero__canvas,
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__image {
+  object-fit: cover;
+  object-position: 50.5% 38%;
+  /* Matches the darkness in the shader until the canvas takes over. */
+  filter: brightness(0.75);
+}
+
+.hero__canvas {
+  opacity: 0;
+}
+
+.hero__canvas.is-ready {
+  opacity: 1;
+}
+
+.hero__shade {
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(13 19 18 / 0.82), transparent 36%),
+    linear-gradient(0deg, rgb(13 19 18 / 0.4), transparent 45%);
+}
+
+/* Navbar */
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem var(--gutter);
+}
+
+.nav__logo {
+  display: flex;
+  gap: 0.35em;
+  font-family: var(--display);
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--silver);
+  text-decoration: none;
+}
+
+.nav__logo span {
+  transition: color 0.25s;
+}
+
+.nav__logo span + span {
+  color: var(--steel);
+}
+
+.nav__logo:hover span,
+.nav__toggle:hover {
+  color: var(--blood-lit);
+}
+
+.nav__links {
+  display: flex;
+  gap: 2.25rem;
+}
+
+.nav__links a {
+  padding-block: 0.5rem;
+  color: var(--silver);
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(var(--blood-lit), var(--blood-lit)) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.25s, color 0.25s;
+}
+
+.nav__links a:hover {
+  color: var(--blood-lit);
+  background-size: 100% 2px;
+}
+
+.nav__toggle {
+  display: none;
+}
+
+/* Copy sits in the left panel of the artwork, the clock in the right one. */
+
+.hero__body {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem var(--gutter) clamp(2rem, 6vh, 4.5rem);
+}
+
+.hero__copy {
+  width: min(27vw, 36rem);
+}
+
+/* Text turns Doom green around the cursor; --spot grows and shrinks on hover. */
+@property --spot {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.hero__copy {
+  --spot: 0px;
+  transition: --spot 0.45s ease-out;
+}
+
+.hero__copy:hover {
+  --spot: 13rem;
+}
+
+.hero__copy h1,
+.hero__copy p {
+  color: transparent;
+  background: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    var(--eye) calc(var(--spot) * 0.45),
+    var(--silver) var(--spot)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+@media (forced-colors: active) {
+  .hero__copy h1,
+  .hero__copy p {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+.hero__copy h1 {
+  /* Room for glyphs that overshoot their box, which would otherwise be clipped. */
+  padding: 0.2em 0.12em 0.1em;
+  margin: -0.2em -0.12em -0.1em;
+  font-family: var(--display);
+  font-size: clamp(2.75rem, min(6vw, 10vh), 7.5rem);
+  font-weight: 400;
+  line-height: 1.06;
+}
+
+.hero__copy h1 span {
+  display: block;
+  text-wrap: balance;
+}
+
+/* The font's capitals overshoot the line, so the second sentence needs room. */
+.hero__copy h1 span + span {
+  margin-top: 0.2em;
+}
+
+.hero__copy p {
+  max-width: 38ch;
+  margin-block: 1.5rem 2rem;
+  font-size: clamp(1rem, 1.2vw, 1.25rem);
+  line-height: 1.55;
+}
+
+.plate-button {
+  display: inline-block;
+  padding: 1rem 2.25rem;
+  font-size: 1.125rem;
+  font-weight: 650;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(rgb(255 255 255 / 0.1), transparent) var(--cloak);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  transition: background-color 0.25s;
+}
+
+.plate-button:hover {
+  background-color: var(--blood);
+}
+
+.plate-button:active {
+  filter: brightness(0.9);
+}
+
+/* clip-path hides outlines, so focus is drawn inside the plate. */
+.plate-button:focus-visible {
+  outline-color: #fff;
+  outline-offset: -6px;
+}
+
+/* Doomsday clock */
+
+.clock {
+  --cut: 26px;
+  --shape: polygon(
+    var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)
+  );
+  flex: none;
+  width: clamp(16rem, 22vw, 22rem);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.5));
+}
+
+/* Outer layer is the bevel: bright steel that follows the cursor. */
+.clock__plate {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.25rem, 1.8vw, 1.9rem);
+  text-align: center;
+  background: radial-gradient(
+    circle at var(--x, 15%) var(--y, 0%),
+    #cfdad4, #66736f 35%, #2d3735 75%
+  );
+  clip-path: var(--shape);
+}
+
+.clock__plate::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background:
+    radial-gradient(circle at var(--x, 15%) var(--y, 0%), rgb(160 185 172 / 0.28), transparent 55%),
+    linear-gradient(160deg, #2b3534, #151c1b 60%, #1b2a20);
+  clip-path: var(--shape);
+}
+
+.clock__dial {
+  position: relative;
+  width: min(100%, 36vh);
+  margin-inline: auto;
+}
+
+.clock__dial svg {
+  display: block;
+  width: 100%;
+}
+
+.clock__dial path {
+  fill: #4a5653;
+  transition: fill 0.3s;
+}
+
+.clock__dial path.is-lit {
+  fill: var(--eye);
+}
+
+.clock__days {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.clock__days strong {
+  font-family: var(--display);
+  font-size: clamp(5.5rem, 8vw, 8rem);
+  font-weight: 400;
+  line-height: 0.85;
+}
+
+.clock__days .clock__now {
+  font-size: 3.25rem;
+}
+
+.clock__days span {
+  margin-top: 0.4rem;
+  font-weight: 500;
+}
+
+.clock__time {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 1.25rem;
+}
+
+.clock__time div {
+  display: flex;
+  flex-direction: column;
+}
+
+.clock__time dd {
+  font-size: 1.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.clock__time dt {
+  font-size: 0.875rem;
+  color: #a9b5b1;
+}
+
+.clock__note {
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* Portrait and small screens: figure on top, content below. */
+
+@media (max-width: 900px) {
+  .hero__stage {
+    bottom: auto;
+    height: 88svh;
+  }
+
+  .hero__shade {
+    background: linear-gradient(0deg, var(--soot), rgb(13 19 18 / 0.75) 28%, transparent 60%);
+  }
+
+  .hero__body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3rem;
+    padding-top: 46svh;
+  }
+
+  .hero__copy {
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .hero__copy h1 {
+    font-size: clamp(2.75rem, 13vw, 6rem);
+  }
+
+  .clock {
+    width: 100%;
+    max-width: 24rem;
+    align-self: center;
+  }
+
+  .nav {
+    position: relative;
+    z-index: 1;
+    padding-block: 1rem;
+  }
+
+  .nav__logo {
+    font-size: 1.6rem;
+  }
+
+  .nav__toggle {
+    display: block;
+    padding: 0.6rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 1rem var(--body);
+  }
+
+  .nav__links {
+    display: none;
+  }
+
+  .nav__links.is-open {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.5rem var(--gutter) 1rem;
+    background: var(--gunmetal);
+  }
+
+  .nav__links.is-open a {
+    padding-block: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock {
+    transform: none;
+    transition: none;
+  }
+}

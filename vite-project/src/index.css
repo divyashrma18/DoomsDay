@@ -1,0 +1,46 @@
+@import '@fontsource-variable/saira/wght.css';
+
+@font-face {
+  font-family: 'Avengeance';
+  src: url('/fonts/avengeance.otf') format('opentype');
+  font-display: swap;
+}
+
+:root {
+  --soot: #0d1312;
+  --gunmetal: #222b2a;
+  --steel: #8d9a97;
+  --silver: #dfe6e2;
+  --cloak: #2c5a38;
+  --cloak-lit: #3b7549;
+  --eye: #7be495;
+  --blood: #b81d27;
+  --blood-lit: #ff5252;
+
+  --display: 'Avengeance', 'Arial Narrow', sans-serif;
+  --body: 'Saira Variable', system-ui, sans-serif;
+
+  color-scheme: dark;
+  background: var(--soot);
+  color: var(--silver);
+  font-family: var(--body);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--eye);
+  outline-offset: 4px;
+}
